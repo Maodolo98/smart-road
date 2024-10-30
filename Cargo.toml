@@ -7,6 +7,12 @@ edition = "2021"
 members = [
               # répertoire pour le main.rs, s’il est dans `src`
     "src/packages/ui",       # chemin relatif vers le package ui
+    "src/packages/controller",
+    "src/packages/model",
+    "src/packages/cores",
+    
+   
+   
    
 ]
 
@@ -14,3 +20,11 @@ members = [
 rand = "0.8"
 sdl2 = { version = "0.37.0", features = ["image", "ttf"], default-features = false }
 ui = { path = "src/packages/ui" }
+controller= {path="src/packages/controller"}
+model = { path = "src/packages/model" }
+cores={path="src/packages/cores"}
+
+
+
+
+

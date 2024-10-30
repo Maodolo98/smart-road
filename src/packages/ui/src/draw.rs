@@ -1,10 +1,11 @@
 extern crate sdl2;
 use sdl2::pixels::Color;
 use sdl2::rect::Rect;
+use cores::core::*;
+use controller::gamestate::*;
 
+// use model::vehicle::*;
 
-pub const WINDOW_WIDTH: u32 = 600;
-pub const WINDOW_HEIGHT: u32 = 600;
 const LANE_WIDTH: u32 = 40; // Largeur de chaque voie
 const BORDER_WIDTH: u32 = 1; // Largeur de la bordure
 const LINE_WIDTH: u32 = 1; // Largeur des lignes blanches
@@ -34,7 +35,6 @@ pub fn draw(canvas: &mut sdl2::render::Canvas<sdl2::video::Window>) {
         WINDOW_HEIGHT,
     );
     canvas.fill_rect(vertical_road_left).unwrap();
-    
 
     let vertical_road_right =
         Rect::new((WINDOW_WIDTH / 2) as i32, 0, LANE_WIDTH * 3, WINDOW_HEIGHT);
@@ -68,7 +68,6 @@ pub fn draw(canvas: &mut sdl2::render::Canvas<sdl2::video::Window>) {
         WINDOW_HEIGHT,
     );
     canvas.fill_rect(vertical_border_left).unwrap();
-   
 
     let vertical_border_right = Rect::new(
         (WINDOW_WIDTH / 2 + 3 * LANE_WIDTH) as i32,
@@ -99,7 +98,6 @@ pub fn draw(canvas: &mut sdl2::render::Canvas<sdl2::video::Window>) {
         canvas.fill_rect(line_left).unwrap();
         canvas.fill_rect(line_right).unwrap();
     }
-    
     // Couleur du rectangle au milieu (bleu)
     canvas.set_draw_color(Color::RGB(50, 50, 50));
 
@@ -116,7 +114,6 @@ pub fn draw(canvas: &mut sdl2::render::Canvas<sdl2::video::Window>) {
 
     // Dessiner le rectangle au centre
     canvas.fill_rect(center_rect).unwrap();
-
     // Couleur des lignes (blanc)
     canvas.set_draw_color(Color::RGB(255, 255, 255));
 
@@ -151,7 +148,7 @@ pub fn draw(canvas: &mut sdl2::render::Canvas<sdl2::video::Window>) {
         canvas.fill_rect(middle_vertical_line_segment).unwrap();
         y_position += (segment_length as i32) + (gap_length as i32);
     }
-
+    
     // Ajouter les bordures de fin pour les extrémités de route (haut, bas, gauche, droite)
     let end_border_width = LANE_WIDTH * 3;
     
@@ -187,6 +184,65 @@ pub fn draw(canvas: &mut sdl2::render::Canvas<sdl2::video::Window>) {
     );
     canvas.fill_rect(right_end_border).unwrap();
 
+
     // Mettre à jour l'écran
     canvas.present();
+}
+
+
+pub fn draw_vehicles<'r>(
+    canvas: &mut sdl2::render::Canvas<sdl2::video::Window>,
+    game_state: &GameState<'r>,
+) -> Result<(), String> {
+    // Parcourt chaque véhicule dans l'état du jeu
+    for vehicle in &game_state.vehicles {
+        // Obtient la texture du véhicule correspondant à sa direction actuelle
+        let texture = game_state.vehicle_textures.get(&vehicle.direction).unwrap();
+
+        // Calcule le décalage de voie en fonction de l'itinéraire du véhicule
+        let lane_offset = match (vehicle.direction.clone(), &vehicle.itinerary) {
+            // Véhicules se dirigeant vers le nord (du bas vers le haut)
+            (Direction::North, Itinerary::Left) =>  ((WINDOW_WIDTH / 2) - (LANE_WIDTH * 3) + 4) as f32,
+            (Direction::North, Itinerary::Straight) =>  ((WINDOW_WIDTH / 2) - (LANE_WIDTH * 2) + 4) as f32,// voie du milieu
+            (Direction::North, Itinerary::Right) => ((WINDOW_WIDTH / 2) - (LANE_WIDTH) + 4 )  as f32, // voie la plus à droite
+
+            // Véhicules se dirigeant vers le sud (du haut vers le bas)
+            (Direction::South, Itinerary::Left) => ((WINDOW_WIDTH / 2) + 4 ) as f32,
+            (Direction::South, Itinerary::Straight) => ((WINDOW_WIDTH / 2) + (LANE_WIDTH) + 4 ) as f32, // voie du milieu
+            (Direction::South, Itinerary::Right) => ((WINDOW_WIDTH / 2) + (LANE_WIDTH * 2 ) + 4 ) as f32, // voie la plus à droite
+
+            // Véhicules se dirigeant vers l'est (de gauche à droite)
+            (Direction::East, Itinerary::Left) => ((WINDOW_HEIGHT / 2 ) + 4 ) as f32, // voie du haut
+            (Direction::East, Itinerary::Straight) => ((WINDOW_HEIGHT / 2 ) + (LANE_WIDTH) + 4 ) as f32,
+            (Direction::East, Itinerary::Right) => ((WINDOW_HEIGHT / 2 ) + (LANE_WIDTH * 2) + 4 ) as f32,
+
+            // Véhicules se dirigeant vers l'ouest (de droite à gauche)
+            (Direction::West, Itinerary::Left) => (((WINDOW_HEIGHT / 2 )  - LANE_WIDTH )+ 4) as f32, // voie du haut
+            (Direction::West, Itinerary::Straight) => ((WINDOW_HEIGHT / 2 ) - (LANE_WIDTH * 2) + 4 ) as f32,
+            (Direction::West, Itinerary::Right) => ((WINDOW_HEIGHT / 2 ) - (LANE_WIDTH * 3) + 4 ) as f32,
+        };
+
+        // Convertit la position du véhicule en coordonnées d'écran avec les ajustements de voies
+        let (screen_x, screen_y) = match vehicle.direction {
+            // Pour les directions Nord et Sud, applique le décalage de voie sur x (axe horizontal)
+            Direction::North | Direction::South => {
+                let x = lane_offset;
+                let y = vehicle.position.1;
+                (x as i32, y as i32)
+            }
+            // Pour les directions Est et Ouest, applique le décalage de voie sur y (axe vertical)
+            Direction::East | Direction::West => {
+                let x = vehicle.position.0;
+                let y = lane_offset;
+                (x as i32, y as i32)
+            }
+        };
+
+        // Crée un rectangle pour dessiner le véhicule à la position calculée
+        let vehicle_rect = Rect::new(screen_x, screen_y, VEHICLE_WIDTH, VEHICLE_HEIGHT);
+
+        // Dessine la texture du véhicule sur le canvas à la position spécifiée
+        canvas.copy(texture, None, vehicle_rect)?;
+    }
+    Ok(())
 }

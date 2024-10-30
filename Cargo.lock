@@ -21,6 +21,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd"
 
 [[package]]
+name = "controller"
+version = "0.1.0"
+dependencies = [
+ "cores",
+ "model",
+ "rand",
+ "sdl2",
+]
+
+[[package]]
+name = "cores"
+version = "0.1.0"
+dependencies = [
+ "rand",
+ "sdl2",
+]
+
+[[package]]
 name = "getrandom"
 version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -42,6 +60,15 @@ name = "libc"
 version = "0.2.161"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8e9489c2807c139ffd9c1794f4af0ebe86a828db53ecdc7fea2111d0fed085d1"
+
+[[package]]
+name = "model"
+version = "0.1.0"
+dependencies = [
+ "cores",
+ "rand",
+ "sdl2",
+]
 
 [[package]]
 name = "ppv-lite86"
@@ -127,6 +154,9 @@ dependencies = [
 name = "smart-road"
 version = "0.1.0"
 dependencies = [
+ "controller",
+ "cores",
+ "model",
  "rand",
  "sdl2",
  "ui",
@@ -147,6 +177,8 @@ dependencies = [
 name = "ui"
 version = "0.1.0"
 dependencies = [
+ "controller",
+ "cores",
  "rand",
  "sdl2",
 ]

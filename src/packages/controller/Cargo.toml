@@ -1,0 +1,10 @@
+[package]
+name = "controller"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rand = "0.8"                # Pour générer des valeurs aléatoires si besoin
+sdl2 = { version = "0.37", features = ["image", "ttf"] } # SDL2 avec image et TTF
+cores={path="../cores"}
+model={path="../model"}
