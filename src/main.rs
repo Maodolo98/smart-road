@@ -1,108 +1,135 @@
-// Import de la fonction `draw` depuis le module `ui`
-use ui::draw::*;
-use std::time::Duration;
-use sdl2::{event::Event, keyboard::Keycode, pixels::Color};
-use controller::gamestate::GameState;
+extern crate sdl2; 
+
+use sdl2::event::Event;
+use sdl2::EventPump;
+use sdl2::keyboard::Keycode;
+use sdl2::render::Canvas;
+use sdl2::video::Window;
+
+pub use std::time::Duration;
+use ui::sprites::Sprites;
+
+
+
+
+
 use cores::core::*;
-use rand::prelude::SliceRandom;
+use controller::traffic::*;
+use ui::draw::*;
+use model::direction::*;
 
 
+pub fn start_simulation(){
+    // Génère la fenêtre
+    let (mut canvas, mut event_pump) = initiate();
+    let texture_creator = canvas.texture_creator();
+    let sprites = Sprites::new(&texture_creator);
+    let mut simulation = Simulation::new();
 
-fn main() {
+    let mut pause: bool = false;
+    let mut show_stats : bool = false;
+
+    // Boucle principale
+    'running: loop {
+
+        // Gère les inputs utilisateurs
+        let input = handle_inputs(&mut event_pump, &mut simulation);
+        if input == 2 {
+            break 'running;
+        }
+        if input == 1 {
+            pause = !pause;
+        }
+
+        if input == 3 {
+            show_stats = true;
+        }
+
+        if pause {
+            continue 'running;
+        }
+
+        if show_stats {
+            draw_stats(&mut &mut canvas, simulation.stats.get_stats());
+            canvas.present();
+            continue 'running;
+        }
+
+        simulation.run();
+        draw_background(&mut canvas);
+        draw_simulation(&mut canvas, &simulation, &sprites);
+        canvas.present();
+
+        // Calcule le temps pris pour le frame et ajuste la durée de sommeil en conséquence
+        let frame_duration = Duration::new(0, 1_000_000_000u32 / FPS);
+        let frame_start = std::time::Instant::now();
+
+        // Dort pour le temps restant afin de maintenir le FPS cible
+        let elapsed = frame_start.elapsed();
+        if elapsed < frame_duration {
+            ::std::thread::sleep(frame_duration - elapsed);
+        }
+     }
+}
+
+// Initialise le canvas et l'event pump
+fn initiate() -> (Canvas<Window>, EventPump) {
     let sdl_context = sdl2::init().unwrap();
     let video_subsystem = sdl_context.video().unwrap();
-    let _image_context = sdl2::image::init(sdl2::image::InitFlag::PNG).unwrap();
-
-    let window = video_subsystem
-        .window("SMART-ROAD", WINDOW_WIDTH, WINDOW_HEIGHT)
+ 
+    let window = video_subsystem.window("smart_road", WIDTH as u32, HEIGHT as u32)
         .position_centered()
         .build()
         .unwrap();
 
-    let mut canvas = window.into_canvas().build().unwrap();
-    let texture_creator = canvas.texture_creator();
+    let canvas = window.into_canvas().build().unwrap();
+    let event_pump = sdl_context.event_pump().unwrap();
 
-    // Initialize game state
-    let mut game_state = GameState::new(&texture_creator).expect("Failed to create game state");
+    return (canvas, event_pump);
+}
 
-    let mut event_pump = sdl_context.event_pump().unwrap();
-    'running: loop {
-        // Handle events
-        for event in event_pump.poll_iter() {
-            match event {
-                Event::Quit { .. }
-                | Event::KeyDown {
-                    keycode: Some(Keycode::Escape),
-                    ..
-                } => break 'running,
-                Event::KeyDown {
-                    keycode: Some(Keycode::Left),
-                    repeat: false,
-                    ..
-                } => {
-                    game_state.spawn_vehicle(Direction::West);
-                    println!("Spawned vehicle going West!");
-                },
-                Event::KeyDown {
-                    keycode: Some(Keycode::Right),
-                    repeat: false,
-                    ..
-                } => {
-                    game_state.spawn_vehicle(Direction::East);
-                    println!("Spawned vehicle going East!");
-                },
-                Event::KeyDown {
-                    keycode: Some(Keycode::Up),
-                    repeat: false,
-                    ..
-                } => {
-                    game_state.spawn_vehicle(Direction::South);
-                    println!("Spawned vehicle going South!");
-                },
-                Event::KeyDown {
-                    keycode: Some(Keycode::Down),
-                    repeat: false,
-                    ..
-                } => {
-                    game_state.spawn_vehicle(Direction::North);
-                    println!("Spawned vehicle going North!");
-                },
-                Event::KeyDown {
-                    keycode: Some(Keycode::R),
-                    repeat: false,
-                    ..
-                } => {
-                    let directions = [
-                        Direction::North,
-                        Direction::South,
-                        Direction::East,
-                        Direction::West
-                    ];
-                    let random_direction = directions.choose(&mut rand::thread_rng()).unwrap();
-                    game_state.spawn_vehicle(random_direction.clone());
-                    println!("Spawned vehicle going {:?}!", random_direction);
-                },
-                _ => {}
+// Gère les inputs utilisateurs et applique les événements à la simulation
+// Retourne 2 si le programme doit s'arrêter et 1 si le programme doit se mettre en pause
+fn handle_inputs(event_pump: &mut EventPump, simulation: &mut Simulation) -> u8 {
+    for event in event_pump.poll_iter() {
+        let mut direction_opt: Option<Cardinal> = None;
+        match event {
+            Event::Quit {..} => {
+                return 2;
+            },
+            Event::KeyDown { keycode: Some(Keycode::Escape), .. } => {
+                return 3;
             }
+            Event::KeyDown { keycode: Some(Keycode::Space), .. } => {
+                return 1;
+            },
+            Event::KeyDown { keycode: Some(Keycode::Left), .. } => {
+                direction_opt = Some(Cardinal::E);
+            },
+            Event::KeyDown { keycode: Some(Keycode::Right), .. } => {
+                direction_opt = Some(Cardinal::W);
+            },
+            Event::KeyDown { keycode: Some(Keycode::Up), .. } => {
+                direction_opt = Some(Cardinal::S);
+            },
+            Event::KeyDown { keycode: Some(Keycode::Down), .. } => {
+                direction_opt = Some(Cardinal::N);
+            },
+            Event::KeyDown { keycode: Some(Keycode::R), .. } => {
+                direction_opt = Some(Cardinal::random());
+            },
+            _ => {}
         }
 
-        // Update game state
-        game_state.update();
-
-        // Clear screen
-        canvas.set_draw_color(Color::RGB(0, 0, 0));
-        canvas.clear();
-
-        // Draw intersection
-        draw(&mut canvas);
-
-        // Draw vehicles
-        draw_vehicles(&mut canvas, &game_state).expect("Failed to draw vehicles");
-
-        // Present the frame
-        canvas.present();
-
-        // Control frame rate (60 FPS)
-        std::thread::sleep(Duration::from_millis(7));
+        if direction_opt != None {
+            simulation.add_car(direction_opt.unwrap());
+        }
     }
+
+    return 0;
+}
+
+
+pub fn main() {
+    start_simulation();
 }

@@ -179,6 +179,7 @@ version = "0.1.0"
 dependencies = [
  "controller",
  "cores",
+ "model",
  "rand",
  "sdl2",
 ]

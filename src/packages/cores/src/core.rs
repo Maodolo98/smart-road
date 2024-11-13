@@ -1,24 +1,18 @@
-
-#[derive(Debug, Clone, Eq, Hash, PartialEq)]
-pub enum Direction {
-    North,
-    South,
-    East,
-    West,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub enum Itinerary {
-    Left,
-    Straight,
-    Right,
-}
-
-pub const VEHICLE_SPEEDS: [f32; 3] = [1.0, 2.0, 3.0]; // Three different speeds
-//pub const SAFETY_DISTANCE: f32 = 10.0; // Minimum distance between vehicles
-pub const ROAD_LANE_POSITIONS: [f32; 3] = [-30.0, 0.0, 30.0];
+pub const FPS: u32 = 60;    // frames per second
 
 
-pub const WINDOW_WIDTH: u32 = 600;
-pub const WINDOW_HEIGHT: u32 = 600;
+pub const WIDTH: i32 = 700;                // window width in px
+pub const HEIGHT: i32 = 700;               // window height in px   
+pub const ROAD_WIDTH: i32 = 240;            // road width in px
+pub const CENTRAL_DASH_LENGTH: i32 = 30;    //Trait en pointillé au milieu
+pub const SECONDARY_DASH_LENGTH: i32 = 10;  //Trait qui découpe la route en trois
+
+
+pub const CAR_WIDTH : i32 = 20;
+pub const CAR_LENGTH : i32 = 40;               // car size in px
+pub const SECURITY_LIMIT: i32 = 10;         // mandatory distance between cars in px
+
+pub const SPEED_SLOW : i32 = 2;
+pub const SPEED_MEDIUM : i32 = 3;
+pub const SPEED_FAST : i32 =4;
 
