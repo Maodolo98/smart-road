@@ -10,10 +10,6 @@ members = [
     "src/packages/controller",
     "src/packages/model",
     "src/packages/cores",
-    
-   
-   
-   
 ]
 
 [dependencies]
