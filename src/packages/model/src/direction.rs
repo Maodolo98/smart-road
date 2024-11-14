@@ -5,27 +5,27 @@ pub enum Cardinal {
     N,
     S,
     W,
-    E
+    E,
 }
 
 impl Cardinal {
-    // true if Cardinals are opposite
+    // Vérifie si deux directions cardinales sont opposées l'une à l'autre.
     pub fn opposite(a: Cardinal, b: Cardinal) -> bool {
         a == Cardinal::N && b == Cardinal::S
-        || a == Cardinal::S && b == Cardinal::N
-        || a == Cardinal::E && b == Cardinal::W
-        || a == Cardinal::W && b == Cardinal::E
+            || a == Cardinal::S && b == Cardinal::N
+            || a == Cardinal::E && b == Cardinal::W
+            || a == Cardinal::W && b == Cardinal::E
     }
 
-    // true if b is the Cardinal on the right of a
+    // Vérifie si `b` est à la droite de `a` en fonction des points cardinaux.
     pub fn right(a: Cardinal, b: Cardinal) -> bool {
         a == Cardinal::N && b == Cardinal::W
-        || a == Cardinal::S && b == Cardinal::E
-        || a == Cardinal::E && b == Cardinal::N
-        || a == Cardinal::W && b == Cardinal::S
+            || a == Cardinal::S && b == Cardinal::E
+            || a == Cardinal::E && b == Cardinal::N
+            || a == Cardinal::W && b == Cardinal::S
     }
 
-    // returns a random Cardinal
+    // Génère aléatoirement un point cardinal.
     pub fn random() -> Cardinal {
         let x = rand::thread_rng().gen_range(0..4);
         match x {
@@ -33,28 +33,27 @@ impl Cardinal {
             1 => Cardinal::S,
             2 => Cardinal::W,
             3 => Cardinal::E,
-            _ => Cardinal::N
+            _ => Cardinal::N, // Valeur par défaut au cas où une autre valeur apparaît (ce qui est improbable).
         }
     }
-
 }
 
 #[derive(Debug, Eq, PartialEq, PartialOrd, Copy, Clone, Hash)]
 pub enum Direction {
     Right,
     Straight,
-    Left
+    Left,
 }
 
 impl Direction {
+    // Génère aléatoirement une direction parmi les trois disponibles.
     pub fn random() -> Direction {
         let x = rand::thread_rng().gen_range(0..3);
         match x {
             0 => Direction::Right,
             1 => Direction::Straight,
             2 => Direction::Left,
-            _ => Direction::Right,
+            _ => Direction::Right, // Valeur par défaut.
         }
     }
-    
 }
