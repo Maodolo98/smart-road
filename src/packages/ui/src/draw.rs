@@ -2,6 +2,7 @@ use cores::core::*;
 use controller::traffic::*;
 use model::car::*;
 use model::direction::*;
+use sdl2::image::LoadTexture;
 use crate::sprites::Sprites;
 
 
@@ -36,6 +37,20 @@ pub fn draw_background(canvas: &mut Canvas<Window>) {
     canvas.draw_line(Point::new(0, HEIGHT as i32 / 2), Point::new(WIDTH as i32/2 - ROAD_WIDTH as i32/2,HEIGHT as i32 / 2)).unwrap();
     canvas.draw_line(Point::new(WIDTH as i32/2 + ROAD_WIDTH as i32/2, HEIGHT as i32 / 2), Point::new(WIDTH as i32,HEIGHT as i32 / 2)).unwrap();
     let _ = draw_dashed_line(canvas, Point::new(WIDTH as i32/2 - ROAD_WIDTH as i32/2,HEIGHT as i32 / 2) , Point::new(WIDTH as i32/2 + ROAD_WIDTH as i32/2, HEIGHT as i32 / 2), CENTRAL_DASH_LENGTH);
+    // Charger l'image
+    let texture_creator = canvas.texture_creator();
+    let texture = texture_creator.load_texture("assets/inter.png").expect("Impossible de charger l'image");
+
+    // Calculer la position pour centrer l'image
+    let target_rect = sdl2::rect::Rect::new(
+    240i32,
+    240i32,
+    40u32,
+    40u32,
+);
+
+// Afficher l'image centrée
+canvas.copy(&texture, None, Some(target_rect)).expect("Erreur lors de l'affichage de l'image");
 
     //traits des voies
     //traits verticaux
@@ -60,8 +75,7 @@ pub fn draw_background(canvas: &mut Canvas<Window>) {
     let _ = draw_dashed_line(canvas,  Point::new(WIDTH as i32/2 + ROAD_WIDTH as i32/2, HEIGHT as i32 / 2 + ROAD_WIDTH as i32 /3), Point::new(WIDTH as i32,HEIGHT as i32 / 2 + ROAD_WIDTH as i32/3) , SECONDARY_DASH_LENGTH);
     let _ = draw_dashed_line(canvas,  Point::new(WIDTH as i32/2 + ROAD_WIDTH as i32/2, HEIGHT as i32 / 2 + ROAD_WIDTH as i32 /6), Point::new(WIDTH as i32,HEIGHT as i32 / 2 + ROAD_WIDTH as i32/6) , SECONDARY_DASH_LENGTH);
 
-
-
+  
 
 }
 
